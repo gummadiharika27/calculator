@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scientific Calculator with History</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.6.4/math.js"></script>
+
+<style> 
+*{
+  box-sizing:border-box;
+  font-family:'Segoe UI',sans-serif;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* ================= DARK MODE ================= */
+body{
+  margin:0;
+  padding:0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(
+    135deg,
+    #0f172a,
+    #1e293b,
+    #020617
+  );
+  font-family: 'Segoe UI', sans-serif;
+}
+
+
+.wrapper{
+  display:flex;
+  gap:20px;
+}
+
+/* Calculator Card */
+.calculator{
+  width:460px;
+  background:rgba(15,23,42,0.85);
+  backdrop-filter:blur(18px);
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 30px 70px rgba(0,0,0,0.5);
+    position: relative;
+  z-index: 1;
+}
+
+/* Display */
+.display{
+  width:100%;
+  height:65px;
+  border:none;
+  border-radius:14px;
+  padding:15px;
+  font-size:1.7rem;
+  background:#020617;
+  color:#22d3ee;
+  margin-bottom:15px;
+}
+
+/* Buttons */
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:10px;
+}
+
+.buttons input{
+  height:46px;
+  border:none;
+  border-radius:14px;
+  font-size:0.95rem;
+  font-weight:600;
+  cursor:pointer;
+  background:#1e293b;
+  color:white;
+}
+
+.buttons input:hover{
+  background:#334155;
+  transform:translateY(-2px);
+}
+
+/* Special buttons */
+.operator{background:#f59e0b !important;color:black;}
+.equal{background:#22c55e !important;grid-column:span 2;}
+.clear{background:#ef4444 !important;}
+
+/* ================= HISTORY PANEL ================= */
+.history-box{
+  width:260px;
+  background:rgba(15,23,42,0.8);
+  backdrop-filter:blur(18px);
+  border-radius:22px;
+  padding:15px;
+  color:#e5e7eb;
+  display:flex;
+  flex-direction:column;
+}
+
+.history-title{
+  text-align:center;
+  font-weight:700;
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+
+.history{
+  flex:1;
+  overflow-y:auto;
+  font-size:0.9rem;
+}
+
+.history div{
+  padding:6px;
+  border-bottom:1px solid rgba(255,255,255,0.15);
+}
+
+.clear-history{
+  margin-top:10px;
+  padding:9px;
+  border:none;
+  border-radius:12px;
+  background:#ef4444;
+  color:white;
+  cursor:pointer;
+}
+
+/* ================= THEME BUTTON ================= */
+.theme-btn{
+  position:fixed;
+  top:20px;
+  right:20px;
+  border:none;
+  border-radius:50%;
+  width:48px;
+  height:48px;
+  font-size:1.3rem;
+  cursor:pointer;
+  background:#020617;
+  color:#22d3ee;
+  box-shadow:0 8px 20px rgba(0,0,0,0.4);
+}
+
+/* ================= LIGHT MODE ================= */
+.light body{
+  background:linear-gradient(
+    135deg,
+    #f8fafc,
+    #e5e7eb,
+    #f1f5f9
+  );
+}
+
+
+.light .calculator{
+  background:rgba(255,255,255,0.95);
+  box-shadow:0 25px 60px rgba(0,0,0,0.15);
+}
+
+.light .display{
+  background:#eef2ff;
+  color:#1e3a8a;
+}
+
+.light .buttons input{
+  background:#e5e7eb;
+  color:#020617;
+}
+
+.light .buttons input:hover{
+  background:#c7d2fe;
+}
+
+.light .operator{
+  background:#3b82f6 !important;
+  color:white;
+}
+
+.light .equal{
+  background:#16a34a !important;
+  color:white;
+}
+
+.light .clear{
+  background:#dc2626 !important;
+}
+
+.light .history-box{
+  background:rgba(255,255,255,0.95);
+  color:#020617;
+}
+
+.light .history div{
+  border-bottom:1px solid rgba(0,0,0,0.15);
+}
+
+.light .theme-btn{
+  background:#fde047;
+  color:#020617;
+}
+.calculator::before{
+  box-shadow:
+    0 0 20px #4c00ff,
+    0 0 40px #3aa8ed;
+}
+
+.light .calculator::before{
+  background:linear-gradient(
+    120deg,
+    #f97316,
+    #fde047,
+    #fb923c,
+    #facc15
+  );
+}
+
+/* ================= RESPONSIVE ================= */
+@media(max-width:900px){
+  .wrapper{
+    flex-direction:column;
+  }
+}
+.calculator::before{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:18px;
+  background:linear-gradient(
+    120deg,
+    #00f0ff,
+    #7c3aed,
+    #00f0ff,
+    #9333ea
+  );
+  background-size:300% 300%;
+  animation: thunder 2s linear infinite;
+  z-index:-1;
+  filter: blur(6px);
+}
+@keyframes thunder{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+.calc-heading{
+  font-size:1.5rem;
+  font-weight:700;
+  text-align:center;
+  margin-bottom:12px;
+  padding:5px 0;
+  border-radius:12px;
+  /* subtle glass / shadow effect */
+  background:rgba(255,255,255,0.1);
+  color:#e5e7eb;
+  box-shadow:0 2px 10px rgba(0,0,0,0.2);
+}
+
+/* LIGHT MODE */
+.light .calc-heading{
+  background:rgba(0,0,0,0.05);
+  color:#1e3a8a;
+}
+
+</style>
+</head>
+
+<body>
+<button class="theme-btn" onclick="toggleTheme()">🌙</button>
+
+<div class="wrapper">
+<div class="calc-heading">Scientific Calculator</div>
+
+  <!-- CALCULATOR -->
+  <div class="calculator">
+    <input type="text" id="display" class="display" readonly>
+
+    <div class="buttons">
+
+      <!-- Numbers -->
+      <input type="button" value="7" onclick="add('7')">
+      <input type="button" value="8" onclick="add('8')">
+      <input type="button" value="9" onclick="add('9')">
+      <input type="button" value="÷" class="operator" onclick="add('/')">
+      <input type="button" value="(" onclick="add('(')">
+      <input type="button" value=")" onclick="add(')')">
+
+      <input type="button" value="4" onclick="add('4')">
+      <input type="button" value="5" onclick="add('5')">
+      <input type="button" value="6" onclick="add('6')">
+      <input type="button" value="×" class="operator" onclick="add('*')">
+      <input type="button" value="sin" onclick="add('sin(')">
+      <input type="button" value="cos" onclick="add('cos(')">
+
+      <input type="button" value="1" onclick="add('1')">
+      <input type="button" value="2" onclick="add('2')">
+      <input type="button" value="3" onclick="add('3')">
+      <input type="button" value="−" class="operator" onclick="add('-')">
+      <input type="button" value="tan" onclick="add('tan(')">
+      <input type="button" value="√" onclick="add('sqrt(')">
+
+      <input type="button" value="0" onclick="add('0')">
+      <input type="button" value="." onclick="addDecimal()">
+      <input type="button" value="π" onclick="add('pi')">
+      <input type="button" value="+" class="operator" onclick="add('+')">
+      <input type="button" value="^" onclick="add('^')">
+      <input type="button" value="%" onclick="add('%')">
+
+      <!-- LOG FUNCTIONS -->
+      <input type="button" value="ln" onclick="add('log(')">
+      <input type="button" value="log10" onclick="add('log10(')">
+      <input type="button" value="log2" onclick="add('log2(')">
+      <input type="button" value="e" onclick="add('e')">
+      <input type="button" value="exp" onclick="add('exp(')">
+      <input type="button" value="!" onclick="add('!')">
+
+      <!-- CONTROLS -->
+      <input type="button" value="C" class="clear" onclick="clearAll()">
+      <input type="button" value="⌫" onclick="backspace()">
+      <input type="button" value="=" class="equal" onclick="calculate()">
+
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="history-box">
+    <div class="history-title">History</div>
+    <div class="history" id="history"></div>
+    <button class="clear-history" onclick="clearHistory()">Clear History</button>
+  </div>
+
+</div>
+
+<script>
+    
+const display = document.getElementById("display");
+const historyBox = document.getElementById("history");
+let isDegrees = true;
+
+let historyData = JSON.parse(localStorage.getItem("calcHistory")) || [];
+function add(val){
+  display.value += val;
+}
+
+function backspace(){
+  display.value = display.value.slice(0,-1);
+}
+
+function clearAll(){
+  display.value="";
+}
+
+function addDecimal(){
+  if(!display.value.includes(".")){
+    display.value+=".";
+  }
+}
+function loadHistory(){
+  historyBox.innerHTML = "";
+  historyData.forEach(item => {
+    historyBox.innerHTML += `<div>${item}</div>`;
+  });
+}
+
+function calculate(){
+  try{
+    let exp = display.value;
+
+    // Degrees → radians
+    if(isDegrees){
+      exp = exp.replace(/sin\(/g,'sin('+Math.PI/180+'*');
+      exp = exp.replace(/cos\(/g,'cos('+Math.PI/180+'*');
+      exp = exp.replace(/tan\(/g,'tan('+Math.PI/180+'*');
+    }
+
+    const result = math.evaluate(exp);
+
+
+   const record = `${display.value} = <b>${result}</b>`;
+historyData.push(record);
+
+// Save to localStorage
+localStorage.setItem("calcHistory", JSON.stringify(historyData));
+
+// Update UI
+loadHistory();
+
+    historyBox.scrollTop = historyBox.scrollHeight;
+
+    display.value = result;
+  }catch{
+    display.value="Error";
+    setTimeout(()=>display.value="",1500);
+  }
+}
+
+function clearHistory(){
+  historyData = [];
+  localStorage.removeItem("calcHistory");
+  loadHistory();
+}
+
+const themeBtn = document.querySelector(".theme-btn");
+
+function toggleTheme(){
+  document.documentElement.classList.toggle("light");
+
+  if(document.documentElement.classList.contains("light")){
+    themeBtn.innerText = "☀️";
+  }else{
+    themeBtn.innerText = "🌙";
+  }
+}
+window.onload = loadHistory;
+
+</script>
+
+</body>
+</html>
